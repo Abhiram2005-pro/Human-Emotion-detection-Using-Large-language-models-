@@ -1,0 +1,1 @@
+The main goal of this project is to build an UI(User Interface) where the user can give images and get he emotion of the person using Large language models where we used pretrained models and we builded our own models using BLIP 555K dataset.
