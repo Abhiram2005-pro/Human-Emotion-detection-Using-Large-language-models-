@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLaVA Image Analyzer</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px;
+    text-align: center;
+  }
+  h2 { color: #333; }
+  form {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: inline-block;
+  }
+  input, textarea, button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 1rem;
+  }
+  button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  #result {
+    margin-top: 20px;
+    white-space: pre-wrap;
+    font-size: 1.1rem;
+  }
+</style>
+</head>
+<body>
+
+<h2>🧠 LLaVA Image Understanding Demo</h2>
+<form id="uploadForm">
+  <input type="file" id="image" name="image" accept="image/*" required>
+  <textarea id="prompt" name="prompt" rows="3" placeholder="Enter your prompt here..."></textarea>
+  <button type="submit">Analyze Image</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const imageFile = document.getElementById("image").files[0];
+  const prompt = document.getElementById("prompt").value || "<image> Describe this image.";
+
+  if (!imageFile) {
+    alert("Please select an image first!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("image", imageFile);
+  formData.append("prompt", prompt);
+
+  document.getElementById("result").textContent = "⏳ Analyzing image... please wait...";
+
+  try {
+    const response = await fetch("/predict", {
+      method: "POST",
+      body: formData,
+    });
+    const data = await response.json();
+    if (data.response) {
+      document.getElementById("result").textContent = "🧩 Response:\n" + data.response;
+    } else {
+      document.getElementById("result").textContent = "❌ Error: " + data.error;
+    }
+  } catch (error) {
+    document.getElementById("result").textContent = "⚠️ Failed to connect to backend.";
+    console.error(error);
+  }
+});
+</script>
+
+</body>
+</html>
